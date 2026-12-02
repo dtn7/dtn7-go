@@ -11,6 +11,7 @@ import (
 
 	"github.com/dtn7/dtn7-go/pkg/bpv7"
 	"github.com/dtn7/dtn7-go/pkg/cla"
+	"github.com/dtn7/dtn7-go/pkg/cla/mtcp"
 	"github.com/dtn7/dtn7-go/pkg/discovery"
 	"github.com/dtn7/dtn7-go/pkg/routing"
 )
@@ -39,6 +40,7 @@ type config struct {
 	Agents    agentsConfig
 	Discovery []discovery.Announcement
 	Cron      cronConfig
+	MTCP      mtcpConfig
 }
 
 type tomlConfig struct {
@@ -49,6 +51,7 @@ type tomlConfig struct {
 	Listener []listenerTomlConfig
 	Agents   agentsConfig
 	Cron     cronTomlConfig
+	MTCP     mtcpTomlConfig
 }
 
 type storeConfig struct {
@@ -104,6 +107,14 @@ type cronConfig struct {
 type cronTomlConfig struct {
 	Dispatch string
 	GC       string
+}
+
+type mtcpConfig struct {
+	UserTimeout time.Duration
+}
+
+type mtcpTomlConfig struct {
+	UserTimeout string `toml:"user_timeout"`
 }
 
 func parseListenPort(endpoint string) (port int, err error) {
@@ -182,6 +193,16 @@ func parse(filename string) (config, error) {
 		return config{}, NewConfigError("Error parsing gc period", err)
 	}
 	conf.Cron.GC = gcTime
+
+	// Parse MTCP config, optional
+	conf.MTCP.UserTimeout = mtcp.DefaultUserTimeout
+	if tomlConf.MTCP.UserTimeout != "" {
+		userTimeout, err := time.ParseDuration(tomlConf.MTCP.UserTimeout)
+		if err != nil {
+			return config{}, NewConfigError("Error parsing MTCP user timeout", err)
+		}
+		conf.MTCP.UserTimeout = userTimeout
+	}
 
 	return conf, nil
 }

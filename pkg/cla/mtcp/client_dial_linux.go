@@ -37,18 +37,16 @@ func dialControl(_, _ string, rawConn syscall.RawConn) (err error) {
 		// dialTcpKeepIntvl sets TCP_KEEPINTVL, the time (in seconds) between
 		// keepalive probes.
 		dialTcpKeepIntvl int = 3
-
-		// dialTcpUserTimeout sets TCP_USER_TIMEOUT, the maximum time (in
-		// milliseconds) that transmitted data may remain unacknowledged before
-		// the connection will forcibly be closed.
-		dialTcpUserTimeout int = 2000
 	)
 
 	opts := map[int]int{
-		unix.TCP_KEEPCNT:      dialTcpKeepCnt,
-		unix.TCP_KEEPIDLE:     dialTcpKeepIdle,
-		unix.TCP_KEEPINTVL:    dialTcpKeepIntvl,
-		unix.TCP_USER_TIMEOUT: dialTcpUserTimeout,
+		unix.TCP_KEEPCNT:   dialTcpKeepCnt,
+		unix.TCP_KEEPIDLE:  dialTcpKeepIdle,
+		unix.TCP_KEEPINTVL: dialTcpKeepIntvl,
+		// TCP_USER_TIMEOUT, the maximum time (in milliseconds) that transmitted
+		// data may remain unacknowledged before the connection will forcibly be
+		// closed. Set with SetUserTimeout, DefaultUserTimeout otherwise.
+		unix.TCP_USER_TIMEOUT: int(UserTimeout().Milliseconds()),
 	}
 
 	err = rawConn.Control(func(fd uintptr) {
