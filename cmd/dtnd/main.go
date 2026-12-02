@@ -113,6 +113,9 @@ func startDtnd(conf config) (startupErrors error) {
 	}
 
 	// Setup CLAs
+	if err := mtcp.SetUserTimeout(conf.MTCP.UserTimeout); err != nil {
+		startupErrors = errors.Join(startupErrors, NewStartupError("Error setting MTCP user timeout", err))
+	}
 	cla.InitialiseCLAManager(processing.ReceiveBundle, processing.NewPeer, routing.GetAlgorithmSingleton().NotifyPeerDisappeared)
 
 	for _, lstConf := range conf.Listener {

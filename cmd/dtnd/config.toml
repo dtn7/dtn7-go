@@ -31,3 +31,10 @@ address = ":35037"
 dispatch = "10s"
 # don't set the gc peroid to be an integer-multiple of the dispatch period
 gc = "1h15s"
+
+# Optional: how long data sent by an MTCP client may stay unacknowledged
+# before the connection is dropped (TCP_USER_TIMEOUT, Linux only). Bundles
+# still in the send buffer at that moment are lost. Default "2s"; "0s" leaves
+# the operating system's default.
+# [MTCP]
+# user_timeout = "2s"
